@@ -154,7 +154,7 @@ func TestPlanRenamesWhenTheCommitsNeedMore(t *testing.T) {
 	// the commits need in an issue of its own.
 	c3, srv3 := setup(t)
 	srv3.Tags, srv3.Compares = srv.Tags, srv.Compares
-	mine := srv3.AddIssue(githubtest.Issue{Title: "Release: v0.4.2", Labels: []string{Label}, Author: "ntlaletsi70"})
+	mine := srv3.AddIssue(githubtest.Issue{Title: "Release: v0.4.2", Labels: []string{Label}, Author: "blanketops"})
 	if r, err = Plan(context.Background(), c3, Options{Ref: "develop"}); err != nil || r.Failed() || !r.IssueCreated {
 		t.Fatalf("person's issue: %v %+v", err, r)
 	}
@@ -371,7 +371,7 @@ func TestSingleDigitVersions(t *testing.T) {
 	c2, srv2 := setup(t)
 	srv2.Tags = []githubtest.Tag{{Name: "v0.0.9"}}
 	srv2.Compares["v0.0.9...develop"] = []githubtest.Commit{{SHA: "1", Message: "ci: x"}}
-	mine := srv2.AddIssue(githubtest.Issue{Title: "Release: v0.1.0", Labels: []string{Label}, Author: "ntlaletsi70"})
+	mine := srv2.AddIssue(githubtest.Issue{Title: "Release: v0.1.0", Labels: []string{Label}, Author: "blanketops"})
 	r, err = Plan(ctx, c2, Options{Ref: "develop"})
 	if err != nil || r.Issue.Number != mine || len(srv2.Issues) != 1 {
 		t.Fatalf("plan after v0.0.9: %v %+v, issues %d", err, r, len(srv2.Issues))

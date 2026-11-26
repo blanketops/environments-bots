@@ -46,10 +46,10 @@ func setup(t *testing.T) (*github.Client, *githubtest.Server) {
 func environments(srv *githubtest.Server) (v088, v089, dup1, dup2 int) {
 	srv.Tags = []githubtest.Tag{{Name: "v0.8.7", SHA: "sha087"}, {Name: "v0.8.6", SHA: "sha086"}, {Name: "nightly", SHA: "x"}}
 	// Opened by people, as on the board (go-live planning).
-	v088 = srv.AddIssue(githubtest.Issue{Title: "Release: v0.8.8", Labels: []string{Label}, Author: "ntlaletsi70"})
-	v089 = srv.AddIssue(githubtest.Issue{Title: "Release: v0.8.9", Labels: []string{Label}, Author: "ntlaletsi70"})
-	dup1 = srv.AddIssue(githubtest.Issue{Title: "Release: v0.0.3", Labels: []string{Label}, Author: "ntlaletsi70"})
-	dup2 = srv.AddIssue(githubtest.Issue{Title: "Release: v0.0.3", Labels: []string{Label}, Author: "ntlaletsi70"})
+	v088 = srv.AddIssue(githubtest.Issue{Title: "Release: v0.8.8", Labels: []string{Label}, Author: "blanketops"})
+	v089 = srv.AddIssue(githubtest.Issue{Title: "Release: v0.8.9", Labels: []string{Label}, Author: "blanketops"})
+	dup1 = srv.AddIssue(githubtest.Issue{Title: "Release: v0.0.3", Labels: []string{Label}, Author: "blanketops"})
+	dup2 = srv.AddIssue(githubtest.Issue{Title: "Release: v0.0.3", Labels: []string{Label}, Author: "blanketops"})
 	srv.AddIssue(githubtest.Issue{Title: "Release: v0.8.7", Labels: []string{Label}, State: "closed"})
 	srv.AddIssue(githubtest.Issue{Title: "Release: v0.8.8", PR: true}) // a pull request, not an issue
 	srv.AddIssue(githubtest.Issue{Title: "Release: next", Labels: []string{Label}})
