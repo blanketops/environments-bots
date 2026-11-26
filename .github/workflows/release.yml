@@ -27,7 +27,7 @@ name: Release
 on:
   push:
     tags:
-      - "v*"
+    - "v*"
 
 permissions:
   contents: write
@@ -40,144 +40,146 @@ jobs:
     env:
       VERSION: ${{ github.ref_name }}
     steps:
-      - name: Generate GitHub App token
-        id: app-token
-        uses: actions/create-github-app-token@v3
-        with:
-          app-id: ${{ secrets.APP_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
-          owner: blanketops
-          repositories: environments-bots
+    - name: Generate GitHub App token
+      id: app-token
+      uses: actions/create-github-app-token@v3
+      with:
+        app-id: ${{ secrets.APP_ID }}
+        private-key: ${{ secrets.APP_PRIVATE_KEY }}
+        owner: blanketops
+        repositories: environments-bots
 
-      - name: Checkout tag
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          token: ${{ steps.app-token.outputs.token }}
+    - name: Checkout tag
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        token: ${{ steps.app-token.outputs.token }}
 
-      - name: Set up Go
-        uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-          cache: false
+    - name: Install cosign
+      uses: sigstore/cosign-installer@v3.7.0
+    - name: Set up Go
+      uses: actions/setup-go@v7
+      with:
+        go-version-file: go.mod
+        cache: false
 
       # Built first so that the last step can attach the release to its
       # Release issue, or report on it what failed, whatever happens between.
-      - name: Build releaser
-        run: go build -o "${RUNNER_TEMP}/releaser" ./cmd/releaser
+    - name: Build releaser
+      run: go build -o "${RUNNER_TEMP}/releaser" ./cmd/releaser
 
-      - name: Tool versions
-        run: |
-          go version
-          cosign version | grep GitVersion
-          git-cliff --version
+    - name: Tool versions
+      run: |
+        go version
+        cosign version | grep GitVersion
+        git-cliff --version
 
       # Static binaries (CGO off), reproducible paths (-trimpath), the tag
       # stamped into main.version. One pair per directory under cmd/.
-      - name: Build binaries
-        run: |
-          mkdir -p dist
-          for dir in cmd/*/; do
-            tool=$(basename "$dir")
-            for arch in amd64 arm64; do
-              CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath \
-                -ldflags "-s -w -X main.version=${VERSION}" \
-                -o "dist/${tool}-linux-${arch}" "./${dir}"
-            done
+    - name: Build binaries
+      run: |
+        mkdir -p dist
+        for dir in cmd/*/; do
+          tool=$(basename "$dir")
+          for arch in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath \
+              -ldflags "-s -w -X main.version=${VERSION}" \
+              -o "dist/${tool}-linux-${arch}" "./${dir}"
           done
-          ls -l dist
+        done
+        ls -l dist
 
-      - name: Verify binaries
-        run: |
-          for bin in dist/*-linux-amd64; do
-            got=$("$bin" version)
-            if [ "$got" != "$VERSION" ]; then
-              echo "::error::$bin reports version '$got', want '$VERSION'"
-              exit 1
-            fi
-            echo "$bin: $got"
-          done
+    - name: Verify binaries
+      run: |
+        for bin in dist/*-linux-amd64; do
+          got=$("$bin" version)
+          if [ "$got" != "$VERSION" ]; then
+            echo "::error::$bin reports version '$got', want '$VERSION'"
+            exit 1
+          fi
+          echo "$bin: $got"
+        done
 
-      - name: Checksums
-        working-directory: dist
-        run: sha256sum -- *-linux-* > SHA256SUMS && cat SHA256SUMS
+    - name: Checksums
+      working-directory: dist
+      run: sha256sum -- *-linux-* > SHA256SUMS && cat SHA256SUMS
 
       # One Sigstore bundle per binary (signature, certificate and
       # transparency-log entry), verifiable offline with cosign verify-blob.
-      - name: Sign binaries
-        run: |
-          for bin in dist/*-linux-* dist/SHA256SUMS; do
-            cosign sign-blob --yes --bundle "${bin}.sigstore.json" "$bin"
-          done
+    - name: Sign binaries
+      run: |
+        for bin in dist/*-linux-* dist/SHA256SUMS; do
+          cosign sign-blob --yes --bundle "${bin}.sigstore.json" "$bin"
+        done
 
-      - name: Attest build provenance
-        uses: actions/attest-build-provenance@v4
-        with:
-          subject-path: |
-            dist/*-linux-amd64
-            dist/*-linux-arm64
+    - name: Attest build provenance
+      uses: actions/attest-build-provenance@v4
+      with:
+        subject-path: |
+          dist/*-linux-amd64
+          dist/*-linux-arm64
 
       # finalize-release.yml already generated and committed CHANGELOG.md
       # to main before tagging; this just gets onto that tip.
-      - name: Checkout main
-        run: |
-          git checkout main
-          git pull origin main
+    - name: Checkout main
+      run: |
+        git checkout main
+        git pull origin main
 
-      - name: Generate release notes
-        run: git-cliff --config .cliff.toml --latest --output RELEASE_NOTES.md
+    - name: Generate release notes
+      run: git-cliff --config .cliff.toml --latest --output RELEASE_NOTES.md
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          body_path: RELEASE_NOTES.md
-          files: |
-            dist/*-linux-amd64
-            dist/*-linux-arm64
-            dist/SHA256SUMS
-            dist/*.sigstore.json
-        env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+    - name: Create GitHub Release
+      uses: softprops/action-gh-release@v3
+      with:
+        body_path: RELEASE_NOTES.md
+        files: |
+          dist/*-linux-amd64
+          dist/*-linux-arm64
+          dist/SHA256SUMS
+          dist/*.sigstore.json
+      env:
+        GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
 
-      - name: Release Summary
-        run: |
-          {
-            echo "# 📦 Release Published: ${VERSION}"
-            echo ""
-            echo "| Asset | Size |"
-            echo "| --- | --- |"
-            for f in dist/*-linux-amd64 dist/*-linux-arm64; do
-              echo "| \`$(basename "$f")\` | $(du -h "$f" | cut -f1) |"
-            done
-            echo ""
-            echo "## Verification"
-            echo ""
-            echo "\`\`\`"
-            echo "cosign verify-blob --bundle test-helper-linux-amd64.sigstore.json \\"
-            echo "  --certificate-identity https://github.com/${GITHUB_REPOSITORY}/.github/workflows/release.yml@refs/tags/${VERSION} \\"
-            echo "  --certificate-oidc-issuer https://token.actions.githubusercontent.com \\"
-            echo "  test-helper-linux-amd64"
-            echo "gh attestation verify test-helper-linux-amd64 --repo ${GITHUB_REPOSITORY}"
-            echo "\`\`\`"
-          } >> "$GITHUB_STEP_SUMMARY"
+    - name: Release Summary
+      run: |
+        {
+          echo "# 📦 Release Published: ${VERSION}"
+          echo ""
+          echo "| Asset | Size |"
+          echo "| --- | --- |"
+          for f in dist/*-linux-amd64 dist/*-linux-arm64; do
+            echo "| \`$(basename "$f")\` | $(du -h "$f" | cut -f1) |"
+          done
+          echo ""
+          echo "## Verification"
+          echo ""
+          echo "\`\`\`"
+          echo "cosign verify-blob --bundle test-helper-linux-amd64.sigstore.json \\"
+          echo "  --certificate-identity https://github.com/${GITHUB_REPOSITORY}/.github/workflows/release.yml@refs/tags/${VERSION} \\"
+          echo "  --certificate-oidc-issuer https://token.actions.githubusercontent.com \\"
+          echo "  test-helper-linux-amd64"
+          echo "gh attestation verify test-helper-linux-amd64 --repo ${GITHUB_REPOSITORY}"
+          echo "\`\`\`"
+        } >> "$GITHUB_STEP_SUMMARY"
 
       # The releaser (cmd/releaser), as the Releaser App, attaches the tag and
       # the published release to the Release issue, closes it and sets it to
       # Done on the board. It runs even when a step above failed: then it
       # finds no published release and says so on the issue, which stays
       # open.
-      - name: Generate Releaser App token
-        id: releaser-token
-        if: always()
-        uses: actions/create-github-app-token@v3
-        with:
-          app-id: ${{ secrets.RELEASER_APP_ID }}
-          private-key: ${{ secrets.RELEASER_APP_PRIVATE_KEY }}
-          owner: blanketops
-          repositories: environments-bots
+    - name: Generate Releaser App token
+      id: releaser-token
+      if: always()
+      uses: actions/create-github-app-token@v3
+      with:
+        app-id: ${{ secrets.RELEASER_APP_ID }}
+        private-key: ${{ secrets.RELEASER_APP_PRIVATE_KEY }}
+        owner: blanketops
+        repositories: environments-bots
 
-      - name: Releaser complete
-        if: always()
-        env:
-          GH_TOKEN: ${{ steps.releaser-token.outputs.token }}
-        run: '"${RUNNER_TEMP}/releaser" complete -release "${VERSION}" -project blanketops/1'
+    - name: Releaser complete
+      if: always()
+      env:
+        GH_TOKEN: ${{ steps.releaser-token.outputs.token }}
+      run: '"${RUNNER_TEMP}/releaser" complete -release "${VERSION}" -project blanketops/1'
