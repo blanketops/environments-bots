@@ -25,7 +25,7 @@ jobs:
   resolve:
     name: close the tracking issue
     if: github.event.pull_request.merged == true
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - name: Check out the base commit
         uses: actions/checkout@v7

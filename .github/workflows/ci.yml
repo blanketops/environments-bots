@@ -54,7 +54,7 @@ jobs:
   # ───────────────────────────────────────────────────────────────────────────
   changes:
     name: Detect Changes
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.detect.outputs.code }}
     steps:
@@ -124,7 +124,7 @@ jobs:
   # ───────────────────────────────────────────────────────────────────────────
   build:
     name: Build
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' && github.event_name == 'push' }}
     steps:
@@ -162,7 +162,7 @@ jobs:
   # ───────────────────────────────────────────────────────────────────────────
   validate:
     name: Lint, Vet, Test
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: changes
     if: >-
       ${{ !cancelled() && needs.changes.outputs.code != 'false' &&
@@ -251,7 +251,7 @@ jobs:
   # ───────────────────────────────────────────────────────────────────────────
   code-docs:
     name: Generate Code Docs
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     # One docs run at a time, so two pushes do not race to open the same
     # pull request.
     concurrency:
