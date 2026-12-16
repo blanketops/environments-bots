@@ -11,6 +11,7 @@ Package github is the small part of the GitHub REST and GraphQL APIs that test\-
 ## Index
 
 - [Constants](<#constants>)
+- [func IsAlreadyExists\(err error\) bool](<#IsAlreadyExists>)
 - [func IsConflict\(err error\) bool](<#IsConflict>)
 - [func IsNotFound\(err error\) bool](<#IsNotFound>)
 - [type APIError](<#APIError>)
@@ -44,6 +45,7 @@ Package github is the small part of the GitHub REST and GraphQL APIs that test\-
   - [func \(c \*Client\) ListTags\(ctx context.Context\) \(\[\]string, error\)](<#Client.ListTags>)
   - [func \(c \*Client\) ListWorkflowRuns\(ctx context.Context\) \(\[\]WorkflowRun, error\)](<#Client.ListWorkflowRuns>)
   - [func \(c \*Client\) Merge\(ctx context.Context, base, head, message string\) \(string, error\)](<#Client.Merge>)
+  - [func \(c \*Client\) MergePull\(ctx context.Context, number int\) \(string, error\)](<#Client.MergePull>)
   - [func \(c \*Client\) OpenMilestoneItems\(ctx context.Context, number int\) \(\[\]Issue, error\)](<#Client.OpenMilestoneItems>)
   - [func \(c \*Client\) ReleaseByTag\(ctx context.Context, tag string\) \(Release, error\)](<#Client.ReleaseByTag>)
   - [func \(c \*Client\) RenameIssue\(ctx context.Context, number int, title string\) error](<#Client.RenameIssue>)
@@ -70,6 +72,15 @@ Package github is the small part of the GitHub REST and GraphQL APIs that test\-
 ```go
 const DefaultBaseURL = "https://api.github.com"
 ```
+
+<a name="IsAlreadyExists"></a>
+## func IsAlreadyExists
+
+```go
+func IsAlreadyExists(err error) bool
+```
+
+IsAlreadyExists reports whether err is a 422 from creating a git ref that already exists \(GitHub answers POST /git/refs on an existing ref with "Reference already exists"\). Note the asymmetry: DELETE of a ref that is NOT there is also a 422 \("Reference does not exist"\), not a 404 — so never treat a missing ref as IsNotFound on a delete.
 
 <a name="IsConflict"></a>
 ## func IsConflict
@@ -377,6 +388,15 @@ func (c *Client) Merge(ctx context.Context, base, head, message string) (string,
 ```
 
 Merge merges head into base with a server\-side merge commit and returns the merge commit's SHA. GitHub signs the commit, so it satisfies the branch's required\-signatures rule without a ruleset bypass. The SHA is empty when base already contains head \(HTTP 204, nothing to merge\). IsConflict\(err\) reports a merge conflict \(HTTP 409\); the caller resolves it, as a bot cannot.
+
+<a name="Client.MergePull"></a>
+### func \(\*Client\) MergePull
+
+```go
+func (c *Client) MergePull(ctx context.Context, number int) (string, error)
+```
+
+MergePull merges pull request number with a merge commit \(merge\_method "merge"\) and returns the merge commit SHA. GitHub signs the commit, so it satisfies a branch's required\-signatures rule without a ruleset bypass. An error whose IsConflict is true means the branch could not be merged \(HTTP 405/409\); the caller leaves the pull request open for a human.
 
 <a name="Client.OpenMilestoneItems"></a>
 ### func \(\*Client\) OpenMilestoneItems
