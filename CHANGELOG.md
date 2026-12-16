@@ -1,3 +1,39 @@
+## [0.1.2] - 2026-12-16
+
+### 🚀 Features
+
+- *(tracker)* Add outcome icons to per-test results and verdict line (#91)
+
+### 📚 Documentation
+
+- Auto-generate code documentation [skip ci] (#94)
+
+### ⚙️ Miscellaneous Tasks
+
+- Switch self-hosted runners to GitHub-hosted ubuntu-latest
+- Install cosign/ko/crane/syft/buf on hosted runners
+
+### ◀️ Revert
+
+- Restore self-hosted runners (billing blocks hosted runners)
+
+### 💼 Other
+
+- Merge release/v0.1.2 into main
+## [0.1.1] - 2026-11-12
+
+### 🚀 Features
+
+- *(test-helper)* Add -tests-dir and -exclude flags
+- *(admin)* Add admin bot with manifest sync command
+
+### 🐛 Bug Fixes
+
+- *(admin)* Recreate stale sync branch instead of pre-deleting; add composite action
+
+### ⚙️ Miscellaneous Tasks
+
+- Sync develop with main after release/v0.1.0
 ## [0.1.0] - 2026-11-04
 
 ### 🚀 Features
@@ -18,6 +54,7 @@
 - Sync develop with main after release/v0.0.9
 - *(pr-review)* Authenticate with client-id from a variable
 - *(clean)* Run the cleaner bot on a daily schedule
+- *(release)* Update changelog for v0.1.0 (#84)
 ## [0.0.9] - 2026-11-04
 
 ### 🚀 Features
@@ -31,10 +68,6 @@
 - *(developer)* Restore the PR template What/Why fill
 - *(pr-reviewer)* Flag leftover debug/panic and TODO/FIXME inline
 
-### 💼 Other
-
-- Merge release/v0.0.9 into main
-
 ### 📚 Documentation
 
 - Auto-generate code documentation [skip ci] (#71)
@@ -45,11 +78,19 @@
 - Gofmt the pr-reviewer code
 - *(pr-reviewer)* Tagged switch on issue severity (QF1003)
 
+### 🧪 Testing
+
+- Dogfood the developer bot's open and resolve
+
 ### ⚙️ Miscellaneous Tasks
 
 - Sync develop with main after release/v0.0.8
 - *(developer)* Sanitize resolve-issue input
 - *(release)* Update changelog for v0.0.9 (#72)
+
+### 💼 Other
+
+- Merge release/v0.0.9 into main
 ## [0.0.8] - 2026-11-04
 
 ### 🐛 Bug Fixes
@@ -60,10 +101,6 @@
 
 - Auto-generate code documentation [skip ci] (#51)
 
-### 🧪 Testing
-
-- Dogfood the developer bot's open and resolve
-
 ### ⚙️ Miscellaneous Tasks
 
 - Sync develop with main after release/v0.0.7
@@ -73,6 +110,7 @@
 
 ### 🚀 Features
 
+- *(developer)* Commit gofmt and go mod tidy fixes to a branch
 - *(cleaner)* Stub the environments-cleaner bot with run pruning
 
 ### 📚 Documentation
@@ -89,7 +127,6 @@
 ### 🚀 Features
 
 - *(developer)* Close a branch's tracking issue when its PR merges
-- *(developer)* Commit gofmt and go mod tidy fixes to a branch
 
 ### 📚 Documentation
 
@@ -137,10 +174,6 @@
 
 - *(releaser)* Keep every version part a single digit
 
-### 💼 Other
-
-- Merge release/v0.0.3 into main
-
 ### 📚 Documentation
 
 - Auto-generate code documentation [skip ci] (#17)
@@ -149,6 +182,10 @@
 
 - Sync develop with main after release/v0.0.2
 - *(release)* Update changelog for v0.0.3 (#18)
+
+### 💼 Other
+
+- Merge release/v0.0.3 into main
 ## [0.0.2] - 2026-10-23
 
 ### 🚀 Features
