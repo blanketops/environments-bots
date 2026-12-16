@@ -176,16 +176,16 @@ func TestSyncAndReport(t *testing.T) {
 		t.Fatalf("specs comments = %d, want 1", len(specs.Comments))
 	}
 	for _, want := range []string{
-		"**Failed**: 1 passed, 1 failed, 2 skipped",
+		"❌ **Failed**: 1 passed, 1 failed, 2 skipped",
 		"[Suite Tests #7](https://github.com/blanketops/environments-tests/actions/runs/99) on `abcdef012345` (`PR #53`)",
-		"| `Widget / when built / fails` | failed |",
+		"| `Widget / when built / fails` | ❌ failed |",
 		"specs_test.go:11",
 	} {
 		if !strings.Contains(specs.Comments[0], want) {
 			t.Errorf("specs comment lacks %q:\n%s", want, specs.Comments[0])
 		}
 	}
-	if suite := srv.Issue("[test] suite/suite_test"); len(suite.Comments) != 1 || !strings.Contains(suite.Comments[0], "| `TestSuite` | failed |") {
+	if suite := srv.Issue("[test] suite/suite_test"); len(suite.Comments) != 1 || !strings.Contains(suite.Comments[0], "| `TestSuite` | ❌ failed |") {
 		t.Errorf("suite comments = %v", suite.Comments)
 	}
 

@@ -147,6 +147,35 @@ func verdict(passed, failed, skipped int) string {
 	}
 }
 
+// outcomeIcon returns a small emoji for a test result, used in per-test table
+// rows and detail summaries so pass/fail is scannable at a glance.
+func outcomeIcon(o results.Outcome) string {
+	switch o {
+	case results.Passed:
+		return "✅"
+	case results.Failed:
+		return "❌"
+	case results.Skipped:
+		return "⏭️"
+	default:
+		return ""
+	}
+}
+
+// verdictIcon returns an icon for the run-level verdict line.
+func verdictIcon(passed, failed, skipped int) string {
+	switch {
+	case failed > 0:
+		return "❌"
+	case passed > 0:
+		return "✅"
+	case skipped > 0:
+		return "⏭️"
+	default:
+		return ""
+	}
+}
+
 // RunComment is the comment posted on a file's issue for one run.
 func RunComment(fr results.FileResults, run RunInfo) string {
 	passed, failed, skipped := fr.Counts()
@@ -156,7 +185,12 @@ func RunComment(fr results.FileResults, run RunInfo) string {
 	}
 
 	var b strings.Builder
-	fmt.Fprintf(&b, "**%s**: %d passed, %d failed, %d skipped (%s)\n\n", verdict(passed, failed, skipped), passed, failed, skipped, duration(total))
+	icon := verdictIcon(passed, failed, skipped)
+	if icon != "" {
+		fmt.Fprintf(&b, "%s **%s**: %d passed, %d failed, %d skipped (%s)\n\n", icon, verdict(passed, failed, skipped), passed, failed, skipped, duration(total))
+	} else {
+		fmt.Fprintf(&b, "**%s**: %d passed, %d failed, %d skipped (%s)\n\n", verdict(passed, failed, skipped), passed, failed, skipped, duration(total))
+	}
 	b.WriteString(run.link())
 	if run.SHA != "" {
 		sha := run.SHA
@@ -170,7 +204,7 @@ func RunComment(fr results.FileResults, run RunInfo) string {
 	}
 	b.WriteString("\n\n| Test | Result | Time |\n| --- | --- | --- |\n")
 	for _, r := range fr.Results {
-		fmt.Fprintf(&b, "| %s | %s | %s |\n", code(r.Name), r.Outcome, duration(r.Duration))
+		fmt.Fprintf(&b, "| %s | %s %s | %s |\n", code(r.Name), outcomeIcon(r.Outcome), r.Outcome, duration(r.Duration))
 	}
 
 	var details []results.Result
@@ -189,7 +223,7 @@ func RunComment(fr results.FileResults, run RunInfo) string {
 		}
 	}
 	for i, r := range ordered {
-		section := fmt.Sprintf("\n<details><summary>%s %s</summary>\n\n%s\n</details>\n", code(r.Name), r.Outcome, fence(r.Output))
+		section := fmt.Sprintf("\n<details><summary>%s %s %s</summary>\n\n%s\n</details>\n", code(r.Name), outcomeIcon(r.Outcome), r.Outcome, fence(r.Output))
 		if b.Len()+len(section) > maxComment {
 			fmt.Fprintf(&b, "\nOutput of %d more tests is left out to fit GitHub's comment limit; see the run.\n", len(ordered)-i)
 			break

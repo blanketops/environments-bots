@@ -183,11 +183,11 @@ func TestReport(t *testing.T) {
 	}
 	body := comments[0]
 	for _, want := range []string{
-		"**Failed**: 1 passed, 1 failed, 0 skipped (1.5s)",
+		"❌ **Failed**: 1 passed, 1 failed, 0 skipped (1.5s)",
 		"[Suite Tests #7](https://github.example/runs/7) on `0123456789ab` (`PR #53`)",
-		"| `TestA` | passed | 1.5s |",
-		"| `TestB` | failed | 20ms |",
-		"<summary>`TestB` failed</summary>",
+		"| `TestA` | ✅ passed | 1.5s |",
+		"| `TestB` | ❌ failed | 20ms |",
+		"<summary>`TestB` ❌ failed</summary>",
 		"````text\nboom\n@someone ``` nasty\n````",
 	} {
 		if !strings.Contains(body, want) {
@@ -244,8 +244,8 @@ func TestRunCommentLimitsAndVerdicts(t *testing.T) {
 		rs   []results.Result
 		want string
 	}{
-		{[]results.Result{{Outcome: results.Passed}, {Outcome: results.Skipped}}, "**Passed**"},
-		{[]results.Result{{Outcome: results.Skipped}}, "**Skipped**"},
+		{[]results.Result{{Outcome: results.Passed}, {Outcome: results.Skipped}}, "✅ **Passed**"},
+		{[]results.Result{{Outcome: results.Skipped}}, "⏭️ **Skipped**"},
 		{nil, "**No results**"},
 	} {
 		if got := RunComment(results.FileResults{Results: c.rs}, RunInfo{Name: "x [y]"}); !strings.HasPrefix(got, c.want) || !strings.Contains(got, "x (y)") {
